@@ -1,7 +1,8 @@
+import { openBigPicture } from './big-picture.js';
+
 const pictureTemplate = document.querySelector('#picture');
 const picturesContainer = document.querySelector('.pictures');
 
-// Создаёт DOM-элемент одной фотографии.
 const createPicture = (picture) => {
   const pictureElement = pictureTemplate.content
     .querySelector('.picture')
@@ -16,10 +17,14 @@ const createPicture = (picture) => {
   pictureLikes.textContent = picture.likes;
   pictureComments.textContent = picture.comments.length;
 
+  pictureElement.addEventListener('click', (evt) => {
+    evt.preventDefault();
+    openBigPicture(picture);
+  });
+
   return pictureElement;
 };
 
-// Создаёт миниатюры и добавляет их на страницу через DocumentFragment.
 const renderPictures = (pictures) => {
   const fragment = document.createDocumentFragment();
 

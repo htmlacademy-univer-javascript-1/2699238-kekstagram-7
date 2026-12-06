@@ -1,0 +1,68 @@
+const MAX_HASHTAGS = 5;
+const MAX_DESCRIPTION_LENGTH = 140;
+const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const form = document.querySelector('.img-upload__form');
+const fileInput = form.querySelector('.img-upload__input');
+const overlay = form.querySelector('.img-upload__overlay');
+const cancelButton = form.querySelector('.img-upload__cancel');
+const hashtagsInput = form.querySelector('.text__hashtags');
+const descriptionInput = form.querySelector('.text__description');
+
+const pristine = new Pristine(form, {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'has-danger',
+  successClass: 'has-success',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextTag: 'div',
+  errorTextClass: 'img-upload__field-error'
+}, false);
+
+const getHashtags = (value) => value.trim() ? value.trim().toLowerCase().split(/\s+/) : [];
+
+const validateHashtags = (value) => getHashtags(value).every((tag) => HASHTAG_PATTERN.test(tag));
+const validateHashtagsCount = (value) => getHashtags(value).length <= MAX_HASHTAGS;
+const validateUniqueHashtags = (value) => {
+  const hashtags = getHashtags(value);
+  return new Set(hashtags).size === hashtags.length;
+};
+
+pristine.addValidator(hashtagsInput, validateHashtags, 'Хэш-тег должен начинаться с # и содержать от 2 до 20 символов (только буквы и цифры после #)', 3, true);
+pristine.addValidator(hashtagsInput, validateHashtagsCount, 'Можно указать не больше 5 хэш-тегов', 2, true);
+pristine.addValidator(hashtagsInput, validateUniqueHashtags, 'Хэш-теги не должны повторяться', 1, true);
+pristine.addValidator(descriptionInput, (value) => value.length <= MAX_DESCRIPTION_LENGTH, 'Комментарий не должен быть длиннее 140 символов');
+
+const closeForm = () => {
+  overlay.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  form.reset();
+  pristine.reset();
+};
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) {
+    overlay.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+  }
+});
+
+cancelButton.addEventListener('click', (evt) => {
+  evt.preventDefault();
+  closeForm();
+});
+
+document.addEventListener('keydown', (evt) => {
+  if (evt.key === 'Escape' && !overlay.classList.contains('hidden')) {
+    if (document.activeElement === hashtagsInput || document.activeElement === descriptionInput) {
+      return;
+    }
+    evt.preventDefault();
+    closeForm();
+  }
+});
+
+form.addEventListener('submit', (evt) => {
+  if (!pristine.validate([fileInput, hashtagsInput, descriptionInput])) {
+    evt.preventDefault();
+  }
+});

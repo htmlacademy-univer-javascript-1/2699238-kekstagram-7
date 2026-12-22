@@ -1,9 +1,8 @@
 import './form.js';
-import { createObjects } from './data.js';
+import { getData } from './api.js';
 import { renderPictures } from './pictures.js';
+import { showDataError } from './messages.js';
 
-const photos = createObjects();
-
-renderPictures(photos);
-
-export { photos };
+getData()
+  .then(renderPictures)
+  .catch(showDataError);

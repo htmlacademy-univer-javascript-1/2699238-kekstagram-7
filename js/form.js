@@ -1,5 +1,7 @@
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendData } from './api.js';
+import { showMessage } from './messages.js';
 
 const MAX_HASHTAGS = 5;
 const MAX_DESCRIPTION_LENGTH = 140;
@@ -11,6 +13,9 @@ const overlay = form.querySelector('.img-upload__overlay');
 const cancelButton = form.querySelector('.img-upload__cancel');
 const hashtagsInput = form.querySelector('.text__hashtags');
 const descriptionInput = form.querySelector('.text__description');
+const submitButton = form.querySelector('.img-upload__submit');
+
+let isSubmitting = false;
 
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
@@ -53,11 +58,13 @@ fileInput.addEventListener('change', () => {
 
 cancelButton.addEventListener('click', (evt) => {
   evt.preventDefault();
-  closeForm();
+  if (!isSubmitting) {
+    closeForm();
+  }
 });
 
 document.addEventListener('keydown', (evt) => {
-  if (evt.key === 'Escape' && !overlay.classList.contains('hidden')) {
+  if (evt.key === 'Escape' && !overlay.classList.contains('hidden') && !isSubmitting) {
     if (document.activeElement === hashtagsInput || document.activeElement === descriptionInput) {
       return;
     }
@@ -67,7 +74,25 @@ document.addEventListener('keydown', (evt) => {
 });
 
 form.addEventListener('submit', (evt) => {
-  if (!pristine.validate([fileInput, hashtagsInput, descriptionInput])) {
-    evt.preventDefault();
+  evt.preventDefault();
+
+  if (isSubmitting || !pristine.validate([fileInput, hashtagsInput, descriptionInput])) {
+    return;
   }
+
+  isSubmitting = true;
+  submitButton.disabled = true;
+
+  sendData(new FormData(form))
+    .then(() => {
+      closeForm();
+      showMessage('success');
+    })
+    .catch(() => {
+      showMessage('error');
+    })
+    .finally(() => {
+      isSubmitting = false;
+      submitButton.disabled = false;
+    });
 });

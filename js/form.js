@@ -14,6 +14,11 @@ const cancelButton = form.querySelector('.img-upload__cancel');
 const hashtagsInput = form.querySelector('.text__hashtags');
 const descriptionInput = form.querySelector('.text__description');
 const submitButton = form.querySelector('.img-upload__submit');
+const preview = form.querySelector('.img-upload__preview img');
+const effectPreviews = form.querySelectorAll('.effects__preview');
+const defaultPreview = preview.src;
+
+let photoUrl;
 
 let isSubmitting = false;
 
@@ -40,10 +45,33 @@ pristine.addValidator(hashtagsInput, validateHashtagsCount, 'Можно указ
 pristine.addValidator(hashtagsInput, validateUniqueHashtags, 'Хэш-теги не должны повторяться', 1, true);
 pristine.addValidator(descriptionInput, (value) => value.length <= MAX_DESCRIPTION_LENGTH, 'Комментарий не должен быть длиннее 140 символов');
 
+const resetPhoto = () => {
+  preview.src = defaultPreview;
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = '';
+  });
+
+  if (photoUrl) {
+    URL.revokeObjectURL(photoUrl);
+    photoUrl = null;
+  }
+};
+
+const showPhoto = (file) => {
+  resetPhoto();
+  photoUrl = URL.createObjectURL(file);
+  preview.src = photoUrl;
+
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = `url("${photoUrl}")`;
+  });
+};
+
 const closeForm = () => {
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   form.reset();
+  resetPhoto();
   resetScale();
   resetEffects();
   pristine.reset();
@@ -51,6 +79,7 @@ const closeForm = () => {
 
 fileInput.addEventListener('change', () => {
   if (fileInput.files.length) {
+    showPhoto(fileInput.files[0]);
     overlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
   }

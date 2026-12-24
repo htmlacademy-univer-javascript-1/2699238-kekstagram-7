@@ -7,6 +7,9 @@ const FILTER_DELAY = 500;
 const filters = document.querySelector('.img-filters');
 const filterButtons = filters.querySelectorAll('.img-filters__button');
 
+let loadedPictures = null;
+let activeFilter = 'filter-default';
+
 const getRandomPictures = (pictures) => {
   const availablePictures = pictures.slice();
   const randomPictures = [];
@@ -21,29 +24,38 @@ const getRandomPictures = (pictures) => {
 
 const getDiscussedPictures = (pictures) => pictures.slice().sort((first, second) => second.comments.length - first.comments.length);
 
-const initFilters = (pictures) => {
-  const updatePictures = debounce((filterId) => {
-    switch (filterId) {
-      case 'filter-random':
-        renderPictures(getRandomPictures(pictures));
-        break;
-      case 'filter-discussed':
-        renderPictures(getDiscussedPictures(pictures));
-        break;
-      default:
-        renderPictures(pictures);
+const updatePictures = debounce((filterId) => {
+  switch (filterId) {
+    case 'filter-random':
+      renderPictures(getRandomPictures(loadedPictures));
+      break;
+    case 'filter-discussed':
+      renderPictures(getDiscussedPictures(loadedPictures));
+      break;
+    default:
+      renderPictures(loadedPictures);
+  }
+}, FILTER_DELAY);
+
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    filterButtons.forEach((filterButton) => filterButton.classList.remove('img-filters__button--active'));
+    button.classList.add('img-filters__button--active');
+    activeFilter = button.id;
+
+    if (loadedPictures) {
+      updatePictures(activeFilter);
     }
-  }, FILTER_DELAY);
-
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      filterButtons.forEach((filterButton) => filterButton.classList.remove('img-filters__button--active'));
-      button.classList.add('img-filters__button--active');
-      updatePictures(button.id);
-    });
   });
+});
 
+const initFilters = (pictures) => {
+  loadedPictures = pictures;
   filters.classList.remove('img-filters--inactive');
+
+  if (activeFilter !== 'filter-default') {
+    updatePictures(activeFilter);
+  }
 };
 
 export { initFilters };

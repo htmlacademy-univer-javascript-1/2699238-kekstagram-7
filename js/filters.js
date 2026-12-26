@@ -8,6 +8,7 @@ const filters = document.querySelector('.img-filters');
 const filterButtons = filters.querySelectorAll('.img-filters__button');
 
 let loadedPictures = null;
+let discussedPictures = [];
 let activeFilter = 'filter-default';
 
 const getRandomPictures = (pictures) => {
@@ -22,15 +23,13 @@ const getRandomPictures = (pictures) => {
   return randomPictures;
 };
 
-const getDiscussedPictures = (pictures) => pictures.slice().sort((first, second) => second.comments.length - first.comments.length);
-
 const updatePictures = debounce((filterId) => {
   switch (filterId) {
     case 'filter-random':
       renderPictures(getRandomPictures(loadedPictures));
       break;
     case 'filter-discussed':
-      renderPictures(getDiscussedPictures(loadedPictures));
+      renderPictures(discussedPictures);
       break;
     default:
       renderPictures(loadedPictures);
@@ -51,6 +50,7 @@ filterButtons.forEach((button) => {
 
 const initFilters = (pictures) => {
   loadedPictures = pictures;
+  discussedPictures = pictures.slice().sort((firstPicture, secondPicture) => secondPicture.comments.length - firstPicture.comments.length);
   filters.classList.remove('img-filters--inactive');
 
   if (activeFilter !== 'filter-default') {

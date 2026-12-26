@@ -22,12 +22,12 @@ noUiSlider.create(slider, {
   connect: 'lower'
 });
 
-slider.noUiSlider.on('update', (values, handle, unencoded) => {
+slider.noUiSlider.on('update', (values, handle, unencodedValues) => {
   if (currentEffect === 'none') {
     return;
   }
   const effect = effects[currentEffect];
-  const value = Number(unencoded[handle].toFixed(1));
+  const value = Number(unencodedValues[handle].toFixed(1));
   effectValue.value = value;
   preview.style.filter = `${effect.filter}(${value}${effect.unit})`;
 });

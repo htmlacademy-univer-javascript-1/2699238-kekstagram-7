@@ -14,28 +14,32 @@ const showMessage = (type) => {
   const message = template.content.querySelector(`.${type}`).cloneNode(true);
   const button = message.querySelector(`.${type}__button`);
 
-  const closeMessage = (evt) => {
-    if (evt.type === 'keydown') {
-      if (evt.key !== 'Escape') {
-        return;
-      }
+  function closeMessage() {
+    document.removeEventListener('keydown', onMessageKeydown, true);
+    message.remove();
+  }
+
+  function onMessageKeydown(evt) {
+    if (evt.key === 'Escape') {
       evt.preventDefault();
       evt.stopPropagation();
+      closeMessage();
     }
+  }
 
-    document.removeEventListener('keydown', closeMessage, true);
-    message.remove();
+  const onButtonClick = () => closeMessage();
+
+  const onBackdropClick = (evt) => {
+    if (evt.target === message) {
+      closeMessage();
+    }
   };
 
-  button.addEventListener('click', closeMessage);
-  message.addEventListener('click', (evt) => {
-    if (evt.target === message) {
-      closeMessage(evt);
-    }
-  });
+  button.addEventListener('click', onButtonClick);
+  message.addEventListener('click', onBackdropClick);
 
   document.body.appendChild(message);
-  document.addEventListener('keydown', closeMessage, true);
+  document.addEventListener('keydown', onMessageKeydown, true);
   button.focus();
 };
 

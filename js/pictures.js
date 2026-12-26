@@ -1,28 +1,26 @@
 import { openBigPicture } from './big-picture.js';
 
-const pictureTemplate = document.querySelector('#picture');
+const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 const picturesContainer = document.querySelector('.pictures');
 
 const createPicture = (picture) => {
-  const pictureElement = pictureTemplate.content
-    .querySelector('.picture')
-    .cloneNode(true);
+  const thumbnail = pictureTemplate.cloneNode(true);
 
-  const pictureImage = pictureElement.querySelector('.picture__img');
-  const pictureLikes = pictureElement.querySelector('.picture__likes');
-  const pictureComments = pictureElement.querySelector('.picture__comments');
+  const pictureImage = thumbnail.querySelector('.picture__img');
+  const pictureLikes = thumbnail.querySelector('.picture__likes');
+  const pictureComments = thumbnail.querySelector('.picture__comments');
 
   pictureImage.src = picture.url;
   pictureImage.alt = picture.description;
   pictureLikes.textContent = picture.likes;
   pictureComments.textContent = picture.comments.length;
 
-  pictureElement.addEventListener('click', (evt) => {
+  thumbnail.addEventListener('click', (evt) => {
     evt.preventDefault();
     openBigPicture(picture);
   });
 
-  return pictureElement;
+  return thumbnail;
 };
 
 const renderPictures = (pictures) => {

@@ -1,3 +1,4 @@
+const COMMENTS_PER_PORTION = 5;
 
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImage = bigPicture.querySelector('.big-picture__img img');
@@ -10,14 +11,12 @@ const commentCountBlock = bigPicture.querySelector('.social__comment-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
 
-const COMMENTS_PER_PORTION = 5;
-
 let currentComments = [];
 let shownCommentsCount = 0;
 
 const createComment = (comment) => {
-  const commentElement = document.createElement('li');
-  commentElement.classList.add('social__comment');
+  const commentItem = document.createElement('li');
+  commentItem.classList.add('social__comment');
 
   const commentAvatar = document.createElement('img');
   commentAvatar.classList.add('social__picture');
@@ -30,10 +29,10 @@ const createComment = (comment) => {
   commentText.classList.add('social__text');
   commentText.textContent = comment.message;
 
-  commentElement.appendChild(commentAvatar);
-  commentElement.appendChild(commentText);
+  commentItem.appendChild(commentAvatar);
+  commentItem.appendChild(commentText);
 
-  return commentElement;
+  return commentItem;
 };
 
 const updateCommentsCount = () => {
@@ -63,10 +62,17 @@ const showMoreComments = () => {
   }
 };
 
-const closeBigPicture = () => {
+function closeBigPicture() {
+  document.removeEventListener('keydown', onBigPictureKeydown);
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
-};
+}
+
+function onBigPictureKeydown(evt) {
+  if (evt.key === 'Escape') {
+    closeBigPicture();
+  }
+}
 
 const openBigPicture = (picture) => {
   bigPictureImage.src = picture.url;
@@ -86,15 +92,10 @@ const openBigPicture = (picture) => {
 
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
+  document.addEventListener('keydown', onBigPictureKeydown);
 };
 
 commentsLoader.addEventListener('click', showMoreComments);
 closeButton.addEventListener('click', closeBigPicture);
-
-document.addEventListener('keydown', (evt) => {
-  if (evt.key === 'Escape' && !bigPicture.classList.contains('hidden')) {
-    closeBigPicture();
-  }
-});
 
 export { openBigPicture };

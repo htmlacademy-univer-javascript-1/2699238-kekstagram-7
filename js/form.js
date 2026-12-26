@@ -6,6 +6,7 @@ import { showMessage } from './messages.js';
 const MAX_HASHTAGS = 5;
 const MAX_DESCRIPTION_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+const HASHTAG_SEPARATOR = /\s+/;
 
 const form = document.querySelector('.img-upload__form');
 const fileInput = form.querySelector('.img-upload__input');
@@ -31,7 +32,7 @@ const pristine = new Pristine(form, {
   errorTextClass: 'img-upload__field-error'
 }, false);
 
-const getHashtags = (value) => value.trim() ? value.trim().toLowerCase().split(/\s+/) : [];
+const getHashtags = (value) => value.trim() ? value.trim().toLowerCase().split(HASHTAG_SEPARATOR) : [];
 
 const validateHashtags = (value) => getHashtags(value).every((tag) => HASHTAG_PATTERN.test(tag));
 const validateHashtagsCount = (value) => getHashtags(value).length <= MAX_HASHTAGS;
@@ -67,7 +68,8 @@ const showPhoto = (file) => {
   });
 };
 
-const closeForm = () => {
+function closeForm() {
+  document.removeEventListener('keydown', onFormKeydown);
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   form.reset();
@@ -75,29 +77,30 @@ const closeForm = () => {
   resetScale();
   resetEffects();
   pristine.reset();
-};
+}
+
+function onFormKeydown(evt) {
+  if (evt.key === 'Escape' && !isSubmitting) {
+    if (document.activeElement === hashtagsInput || document.activeElement === descriptionInput) {
+      return;
+    }
+    evt.preventDefault();
+    closeForm();
+  }
+}
 
 fileInput.addEventListener('change', () => {
   if (fileInput.files.length) {
     showPhoto(fileInput.files[0]);
     overlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
+    document.addEventListener('keydown', onFormKeydown);
   }
 });
 
 cancelButton.addEventListener('click', (evt) => {
   evt.preventDefault();
   if (!isSubmitting) {
-    closeForm();
-  }
-});
-
-document.addEventListener('keydown', (evt) => {
-  if (evt.key === 'Escape' && !overlay.classList.contains('hidden') && !isSubmitting) {
-    if (document.activeElement === hashtagsInput || document.activeElement === descriptionInput) {
-      return;
-    }
-    evt.preventDefault();
     closeForm();
   }
 });
